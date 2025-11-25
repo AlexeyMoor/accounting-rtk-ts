@@ -13,7 +13,7 @@ const UpdateUser = () => {
 
   switch (updateMode) {
     case UPDATE_MODE_EDIT_PROFILE:
-      return <EditProfile close={close}/>;
+      return <EditProfile close={close} />;
     case UPDATE_MODE_CHANGE_PASSWORD:
       return <ChangePassword close={close} />;
     default:
