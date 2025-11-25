@@ -16,7 +16,7 @@ const EditProfile = ({close}: EditProfileProps) => {
 
   const handleClickSave = async () => {
     try {
-      await updateUser({userData: {firstName, lastName}, token, login: data!.login});
+      await updateUser({userData: {firstName, lastName}, login: data!.login});
       console.log('User profile updated successfully');
     } catch (error) {
       console.log(`Update profile error: ${error}`);

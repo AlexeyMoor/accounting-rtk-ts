@@ -2,11 +2,23 @@ import {base_url} from "../../utils/constants.ts";
 import {createApi} from "@reduxjs/toolkit/query/react";
 import {fetchBaseQuery} from "@reduxjs/toolkit/query";
 import type {UserData, UserProfile, UserRegister} from "../../utils/types";
+import type {RootState} from "../../app/stor.ts";
+
+const authEndpoints = ['updateUser'];
 
 export const accountApi = createApi({
   reducerPath: 'account',
   tagTypes: ['profile'], // Тэг для кэширования данных профиля пользователя
-  baseQuery: fetchBaseQuery({baseUrl: base_url}),
+  baseQuery: fetchBaseQuery({
+    baseUrl: base_url,
+    prepareHeaders: (headers, {getState, endpoint}) => {
+      if (authEndpoints.includes(endpoint)) {
+        const token = (getState() as RootState).token;
+        headers.set('Authorization', token);
+      }
+      return headers;
+    }
+  }), // Базовый URL для всех запросов
   endpoints: builder => ({
     registerUser: builder.mutation<UserProfile, UserRegister>({
       query: user => ({
@@ -27,14 +39,11 @@ export const accountApi = createApi({
       providesTags: ['profile'] // Помечаем, что этот запрос предоставляет данные профиля пользователя
     }),
 
-    updateUser: builder.mutation<UserProfile, { login: string, token: string, userData: Omit<UserData, 'login'> }>({
-      query: ({userData, login, token}) => ({
+    updateUser: builder.mutation<UserProfile, { login: string, userData: Omit<UserData, 'login'> }>({
+      query: ({userData, login}) => ({
         url: `/account/user/${login}`,
         method: 'PATCH',
         body: userData,
-        headers: {
-          Authorization: token
-        }
       }),
       invalidatesTags: ['profile'] // Помечаем, что после этого мутационного запроса данные профиля пользователя устарели
     }),
